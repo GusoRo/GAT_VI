@@ -3,6 +3,9 @@ package com.dt2.gta_vi.controller;
 import com.dt2.gta_vi.entities.Personagem;
 import com.dt2.gta_vi.repositories.PersonagemRepository;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @RestController
@@ -15,14 +18,8 @@ public class PersonagemController {
     }
 
     @PostMapping
-    public String criarPersonagem(@RequestBody Personagem lucas) {
-        try {
-            repository.save(lucas);
-        return "Calvo com sucesso!";
-
-        } catch (Exception e) {
-            return "Dados incorretos.";
-        }
+    public Personagem criarPersonagem(@Valid @RequestBody Personagem personagem) {
+        return repository.save(personagem);
     }
 
     @GetMapping
@@ -32,22 +29,26 @@ public class PersonagemController {
 
     @DeleteMapping("/{id}")
     public void deletar(@PathVariable int id){
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Registro não encontrado.");
+        }
         repository.deleteById(id);
     }
 
     @GetMapping("/{id}")
-    public void buscar(@PathVariable int id){
-        repository.findById(id);
+    public Personagem buscar(@PathVariable int id){
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Personagem não encontrado."));
     }
 
     @PutMapping("/{id}")
     public void atualizar(@PathVariable int id,
-                          @RequestBody Personagem p) {
-        Personagem personagem = repository.getReferenceById(id);
+                          @Valid @RequestBody Personagem p) {
+        Personagem personagem = repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registro não encontrado."));
         personagem.setNome(p.getNome());
         personagem.setApelido(p.getApelido());
         personagem.setCategoria(p.getCategoria());
         personagem.setDescricao(p.getDescricao());
+        personagem.setImagem(p.getImagem());
         repository.save(personagem);
     }
 

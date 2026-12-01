@@ -1,6 +1,8 @@
 package com.dt2.gta_vi.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Veiculos {
@@ -8,10 +10,18 @@ public class Veiculos {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+    @NotBlank(message = "Nome é obrigatório(a).")
+    @Size(max = 100, message = "Nome deve ter no máximo 100 caracteres.")
     private String nome;
+    @NotBlank(message = "Marca é obrigatório(a).")
+    @Size(max = 100, message = "Marca deve ter no máximo 100 caracteres.")
     private String marca;
+    @NotBlank(message = "Tipo é obrigatório(a).")
+    @Size(max = 50, message = "Tipo deve ter no máximo 50 caracteres.")
     private String tipo;
+    @Size(max = 500, message = "Imagem deve ter no máximo 500 caracteres.")
     private String imagem;
+    @Size(max = 1000, message = "Descricao deve ter no máximo 1000 caracteres.")
     private String descricao;
 
     public String getNome() {
